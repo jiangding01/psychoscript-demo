@@ -1,0 +1,70 @@
+.timer {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.elapsed {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--text-strong);
+}
+
+.track {
+  position: relative;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+}
+
+/* 只动 transform，不动布局属性 */
+.fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--amber);
+  transform-origin: left center;
+  transition: transform 100ms linear;
+}
+
+.tick {
+  position: absolute;
+  top: -3px;
+  width: 1px;
+  height: 10px;
+  background: var(--text-2);
+}
+
+.tickEnd {
+  right: 0;
+  background: var(--coral);
+}
+
+.labels {
+  position: relative;
+  height: 1.6em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.labelEnd {
+  right: 0;
+  transform: none;
+  color: var(--coral);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    display: none;
+  }
+}

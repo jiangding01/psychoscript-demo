@@ -1,0 +1,75 @@
+.sky {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--bg-deep);
+}
+
+/* 星星落下：600ms ease-out，从上方 56px 落到位。只动 transform / opacity。 */
+.fall {
+  animation: fall 600ms var(--ease-out) both;
+}
+
+@keyframes fall {
+  from {
+    opacity: 0;
+    transform: translateY(-56px);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.trail {
+  opacity: 0;
+  animation: trail 700ms ease-out both;
+}
+
+@keyframes trail {
+  from {
+    opacity: 0.35;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+/* 连线从上一颗星生长：400ms，延迟 450ms。 */
+.grow {
+  animation: grow 400ms ease-out 450ms backwards;
+}
+
+@keyframes grow {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.labelIn {
+  animation: fadeIn 300ms ease-out 600ms backwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.pulse {
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

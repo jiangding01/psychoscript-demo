@@ -1,0 +1,13 @@
+/* 跨组件复用的文字样式：等宽标签、等宽数字。 */
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  line-height: 1.6;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}

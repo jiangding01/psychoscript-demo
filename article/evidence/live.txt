@@ -1,0 +1,50 @@
+# 线上证据（采集于 2026-11-26T20:09:20）
+
+## GET /api/relay 返回的 history（每一棒：序号、处理节点、设备、快照字节、gzip 字节、时间戳 ms）
+{"n": 1, "colo": "LAX", "device": "desktop", "bytes": 7203, "gzBytes": 2085, "at": 1795694049717}
+{"n": 2, "colo": "LAX", "device": "mobile", "bytes": 7743, "gzBytes": 2195, "at": 1795694141421}
+{"n": 3, "colo": "LAX", "device": "desktop", "bytes": 8290, "gzBytes": 2290, "at": 1795694770740}
+
+## wrangler tail 统计（cpuTime/wallTime 单位 ms，Cloudflare 只给整数；已去除 IP 等请求头）
+GET n=36 cpuTime min=0 median=1.0 max=2
+POST n=2 cpuTime min=0 median=0.0 max=0
+
+## 明细（method path cpuTime wallTime）
+GET /api/relay cpu=1 wall=30 status=200
+POST /api/relay cpu=0 wall=54 status=200
+GET /api/relay cpu=0 wall=29 status=200
+GET /api/relay cpu=1 wall=33 status=200
+GET /api/relay cpu=0 wall=22 status=200
+POST /api/relay cpu=0 wall=51 status=200
+GET /api/relay cpu=1 wall=22 status=200
+GET /api/relay cpu=2 wall=23 status=200
+GET /api/relay cpu=0 wall=25 status=200
+GET /api/relay cpu=1 wall=23 status=200
+GET /api/relay cpu=0 wall=23 status=200
+GET /api/relay cpu=0 wall=23 status=200
+GET /api/relay cpu=0 wall=22 status=200
+GET /api/relay cpu=1 wall=24 status=200
+GET /api/relay cpu=1 wall=26 status=200
+GET /api/relay cpu=0 wall=22 status=200
+GET /api/relay cpu=0 wall=21 status=200
+GET /api/relay cpu=0 wall=19 status=200
+GET /api/relay cpu=0 wall=24 status=200
+GET /api/relay cpu=1 wall=25 status=200
+GET /api/relay cpu=2 wall=31 status=200
+GET /api/relay cpu=0 wall=27 status=200
+GET /api/relay cpu=1 wall=22 status=200
+GET /api/relay cpu=1 wall=22 status=200
+GET /api/relay cpu=1 wall=21 status=200
+GET /api/relay cpu=1 wall=26 status=200
+GET /api/relay cpu=0 wall=22 status=200
+GET /api/relay cpu=0 wall=19 status=200
+GET /api/relay cpu=0 wall=23 status=200
+GET /api/relay cpu=0 wall=26 status=200
+GET /api/relay cpu=1 wall=26 status=200
+GET /api/relay cpu=1 wall=21 status=200
+GET /api/relay cpu=1 wall=38 status=200
+GET /api/relay cpu=1 wall=22 status=200
+GET /api/relay cpu=1 wall=22 status=200
+GET /api/relay cpu=0 wall=17 status=200
+GET /api/relay cpu=0 wall=23 status=200
+GET /api/relay cpu=1 wall=20 status=200

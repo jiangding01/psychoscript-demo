@@ -1,0 +1,79 @@
+/* 三步说明：窄屏「标签 | 正文」两列竖排，≥768px 三列并排。 */
+.guide {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px 12px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.item {
+  display: contents;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+.item[data-key='try'] .label {
+  color: var(--amber);
+}
+
+.num {
+  display: none;
+}
+
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.text code {
+  font-family: var(--font-mono);
+  font-size: 0.93em;
+  color: var(--amber);
+}
+
+@media (min-width: 768px) {
+  .guide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+    padding: 16px 0;
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .num {
+    display: inline;
+  }
+
+  .text {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+}
+
+/* 960–1239：三列较窄，字号略收，少占首屏高度。 */
+@media (min-width: 960px) and (max-width: 1239px) {
+  .guide {
+    padding: 12px 0;
+  }
+
+  .text {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+}

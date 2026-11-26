@@ -1,0 +1,19 @@
+命令: node scripts/evidence/fetch.ts
+Node: v24.22.2
+psychoscript: 0.3.0
+日期: 2026-11-26T12:08:25.859Z
+---- 原始输出 ----
+{
+  "ok": false,
+  "error": {
+    "kind": "ExecutionFailure",
+    "message": "ReferenceError: Unknown identifier 'fetch'. (line 1, col 14)",
+    "location": {
+      "line": 1,
+      "column": 14
+    }
+  },
+  "metadata": null
+}
+error.kind = ExecutionFailure
+error.message = ReferenceError: Unknown identifier 'fetch'. (line 1, col 14)

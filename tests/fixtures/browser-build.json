@@ -1,0 +1,9 @@
+{
+  "build": "0.3.0+283dbb58f6a79921",
+  "hosts": "52f6d314a090a894",
+  "bytecode": "ea5b2617430eeee8",
+  "sourceHash": "c53a9cee92a74bca",
+  "limits": "{\"timeoutMs\":null,\"maxOutputBytes\":null}",
+  "globalNames": 49,
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36"
+}

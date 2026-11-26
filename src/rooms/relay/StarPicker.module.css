@@ -1,0 +1,145 @@
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.label {
+  flex: none;
+  width: 4.2em;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+/* 视觉 22px 圆点，热区 44×44px。 */
+.swatch {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+}
+
+.dot {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  transition: outline-color 160ms ease, transform 160ms ease;
+}
+
+.swatch[aria-pressed='true'] .dot {
+  outline-color: rgba(240, 238, 230, 0.9);
+}
+
+.swatch:focus-visible {
+  outline-offset: -2px;
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  /* 行距 8px：36px 的词加上下各 4px 的热区，正好 44px 且不重叠。 */
+  gap: 8px 6px;
+  min-width: 0;
+  padding: 6px 0;
+}
+
+.word {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  position: relative;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+/* 36px 视觉高度，伪元素把热区补到 44px。 */
+.word::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.word[aria-pressed='true'] {
+  background: rgba(242, 184, 75, 0.14);
+  color: var(--amber);
+}
+
+.word:focus-visible {
+  outline-offset: -2px;
+}
+
+.swatch:disabled,
+.word:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@media (hover: hover) {
+  .word:hover:not(:disabled) {
+    color: var(--amber);
+  }
+
+  .swatch:hover:not(:disabled) .dot {
+    transform: scale(1.12);
+  }
+}
+
+/* 手机：标签只留给读屏；8 个 44px 色块放不进一行，排成 4×2。 */
+@media (max-width: 639px) {
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .row {
+    gap: 0;
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+/* 1024–1279：左栏较窄，8 个 44px 色块一行放不下，排成整齐的 4×2，而不是 7+1。 */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
+  }
+}
+

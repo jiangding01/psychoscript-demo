@@ -1,0 +1,580 @@
+.main {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 14px var(--gutter) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.main:focus {
+  outline: none;
+}
+
+/* ---------- 标题区：手机只留标题 ---------- */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 760px;
+}
+
+.title {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: rgba(240, 238, 230, 0.96);
+}
+
+.sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-strong);
+}
+
+/* ---------- 网格 ----------
+   手机/平板单列：工作区（插座 → 编辑器 → 结果）在攻击卡上方，点卡后结果就在眼前。
+   ≥960px 两列：左边工作区吸顶，右边紧凑卡片网格；选哪张卡，结果都在视口里。 */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'work' 'cards' 'legend' 'summary';
+  gap: 12px;
+  align-items: start;
+}
+
+.work {
+  grid-area: work;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.legend {
+  grid-area: legend;
+}
+.summary {
+  grid-area: summary;
+}
+.cards {
+  grid-area: cards;
+}
+
+/* ---------- 宿主插座 ---------- */
+.socket {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-radius: var(--radius-l);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  padding: 6px;
+}
+
+.socketTitle {
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--text-3);
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.socketDesc,
+.none,
+.limits {
+  display: none;
+}
+
+.plug {
+  min-height: 52px;
+  padding: 6px 6px 6px 14px;
+  border-radius: var(--radius-m);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.plug[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.plugText {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+  margin-right: auto;
+}
+
+.fn {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--text-strong);
+}
+
+.plugState {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.plugOn .plugState {
+  color: var(--sage);
+}
+
+.switchShort {
+  font-size: 13px;
+}
+
+/* 自绘开关：44px 高的触控区由整个 label 提供 */
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface-3);
+  border: 1px solid var(--line-strong);
+  cursor: inherit;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+
+.switch:checked {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+
+.switch:checked::before {
+  transform: translateX(18px);
+  background: #0c1a10;
+}
+
+/* ---------- 编辑区 ---------- */
+.editor {
+  scroll-margin-top: 12px;
+  min-width: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+
+.editorHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.run[aria-disabled='true'] {
+  background: rgba(242, 184, 75, 0.35);
+  color: rgba(26, 18, 6, 0.8);
+  cursor: progress;
+}
+
+.textarea {
+  display: block;
+  width: 100%;
+  min-height: 148px;
+  padding: 14px 18px;
+  border: 0;
+  background: transparent;
+  color: rgba(240, 238, 230, 0.9);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  line-height: 1.9;
+  resize: vertical;
+}
+
+.textarea:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: -2px;
+}
+
+/* ---------- 结果面板 ---------- */
+.result {
+  min-width: 0;
+  border-radius: var(--radius-l);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  --tone: var(--text);
+}
+
+.result[data-verdict='blocked'],
+.result[data-verdict='loadfail'],
+.result[data-verdict='leaked'],
+.result[data-verdict='killed'] {
+  --tone: var(--coral);
+  background: rgba(232, 115, 90, 0.07);
+  border-color: rgba(232, 115, 90, 0.5);
+}
+
+.result[data-verdict='killed'] {
+  border-style: dashed;
+}
+
+.result[data-verdict='isolated'],
+.result[data-verdict='allowed'] {
+  --tone: var(--sage);
+  background: rgba(127, 191, 142, 0.06);
+  border-color: rgba(127, 191, 142, 0.4);
+}
+
+.result[data-verdict='timeout'] {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+}
+
+.resultHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.resultTitle {
+  font-size: 14px;
+  color: var(--text-strong);
+}
+
+.ms {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.runCode,
+.output {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.runCode {
+  color: rgba(240, 238, 230, 0.75);
+}
+
+.output {
+  color: var(--tone);
+}
+
+.explain {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.explain:first-child,
+.idle {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.idle {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* ---------- 图例与摘要 ---------- */
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+  color: rgba(240, 238, 230, 0.7);
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.summary {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(240, 238, 230, 0.7);
+}
+
+/* ---------- 卡片 ---------- */
+.cardsHead h2 {
+  margin: 0 0 8px;
+  font-weight: 400;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+/* 命中冲击：只动 transform / opacity，180ms。 */
+.hitA {
+  animation: hitA 180ms var(--ease-out);
+}
+
+.hitB {
+  animation: hitB 180ms var(--ease-out);
+}
+
+@keyframes hitA {
+  from {
+    transform: translateY(2px);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes hitB {
+  from {
+    transform: translateY(2px);
+    opacity: 0.55;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ---------- 平板 ---------- */
+@media (min-width: 640px) {
+  .main {
+    padding-top: 32px;
+    gap: 24px;
+  }
+
+  .title {
+    font-size: 32px;
+  }
+
+  .sub {
+    font-size: 17px;
+  }
+
+  .grid {
+    gap: 16px;
+  }
+
+  /* 插座压成编辑器上方的一行：weather.get 开关 + 没有插座的能力 + 两道时限。 */
+  .socket {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .plug {
+    flex: 1 1 200px;
+    background: rgba(127, 191, 142, 0.08);
+    border: 1px solid rgba(127, 191, 142, 0.35);
+  }
+
+  .plug:not(.plugOn) {
+    background: var(--surface-1);
+    border-color: var(--line-strong);
+  }
+
+  .switchShort {
+    display: none;
+  }
+
+  .none {
+    flex: 1 1 170px;
+    min-height: 52px;
+    padding: 6px 12px;
+    border-radius: var(--radius-m);
+    border: 1px dashed var(--line-strong);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.4;
+  }
+
+  .fnMuted {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-3);
+  }
+
+  .noneNote {
+    font-size: 12px;
+    color: var(--text-3);
+  }
+
+  .limits {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-2);
+  }
+
+  .limits b {
+    font-weight: 400;
+    color: var(--text-strong);
+  }
+
+  .legend,
+  .summary {
+    font-size: 14px;
+  }
+
+  .summary {
+    color: rgba(240, 238, 230, 0.78);
+  }
+
+  /* 640–959：固定 3 列，卡名不被切成多行碎片；≥960 按可用宽度自适应。 */
+  .cardGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* 攻击代码都只有一两行：平板以上把编辑区压矮，给结果区留空间。 */
+  .textarea {
+    height: 92px;
+    min-height: 0;
+    padding: 10px 18px;
+  }
+
+  .editorHead {
+    padding-block: 6px;
+  }
+}
+
+@media (min-width: 640px) and (hover: hover) {
+  .plug:not([aria-disabled='true']):hover {
+    border-color: var(--amber-line);
+  }
+}
+
+/* ---------- 宽屏：左工作区吸顶 | 右卡片 ---------- */
+@media (min-width: 960px) {
+  .main {
+    padding-bottom: 96px;
+  }
+
+  .title {
+    font-size: 36px;
+  }
+
+  .sub {
+    font-size: 18px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    /* 最后一行吃掉多出来的高度，卡片和图例不被撑开 */
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'work cards'
+      'work legend'
+      'work summary';
+    gap: 12px 24px;
+  }
+
+  /* 顶栏不吸顶，留 16px 呼吸；超过视口高时结果区内部滚动，而不是整页滚。 */
+  .work {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+  }
+
+  .socket,
+  .editor {
+    flex: none;
+  }
+
+  /* 时限压成插座下方的一行 */
+  .limits {
+    flex: 1 1 100%;
+    flex-direction: row;
+    gap: 16px;
+    padding: 0 6px 2px;
+  }
+
+  .result {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 18px;
+  }
+
+  .runCode {
+    display: none;
+  }
+
+  .output {
+    font-size: 14px;
+  }
+
+  .resultTitle {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: rgba(240, 238, 230, 0.7);
+  }
+
+  .legend,
+  .summary {
+    font-size: 13px;
+  }
+
+  .cardGrid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 8px;
+  }
+
+  /* 标题与副标题各一行，给卡片多留首屏高度。 */
+  .intro {
+    max-width: none;
+  }
+}

@@ -1,0 +1,70 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 20px;
+  white-space: nowrap;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+/* 色调：coral 拦下/出事，neutral 超时，sage 隔离/放行，killed 用虚线描边 */
+.blocked,
+.loadfail,
+.leaked {
+  --tone: var(--coral);
+  --tone-soft: var(--coral-soft);
+  --on-tone: var(--on-coral);
+}
+
+.timeout {
+  --tone: rgba(240, 238, 230, 0.86);
+  --tone-soft: var(--surface-3);
+  --on-tone: var(--bg);
+}
+
+.isolated,
+.allowed {
+  --tone: var(--sage);
+  --tone-soft: var(--sage-soft);
+  --on-tone: #0c1a10;
+}
+
+.killed {
+  --tone: var(--coral);
+  --tone-soft: transparent;
+  --on-tone: var(--on-coral);
+}
+
+.soft {
+  background: var(--tone-soft);
+  color: var(--tone);
+}
+
+.killed.soft {
+  border: 1px dashed var(--coral);
+}
+
+.solid {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+.killed.solid {
+  border: 1px dashed var(--coral);
+}
+
+.ghost {
+  background: transparent;
+  color: var(--text-2);
+  border-color: var(--line-strong);
+}
+
+.killed.ghost {
+  border: 1px dashed rgba(232, 115, 90, 0.6);
+  color: var(--coral);
+}

@@ -1,0 +1,115 @@
+.card {
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 10px 6px 12px;
+  /* 徽章放不下时换到标题下方，而不是把标题挤断 */
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 4px;
+  border-radius: var(--radius-m);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.card[aria-disabled='true'] {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.gap {
+  border-style: dashed;
+  border-color: rgba(232, 115, 90, 0.55);
+  background: rgba(232, 115, 90, 0.04);
+}
+
+/* 选中：描边 + 浅底，色调跟结论走 */
+.selected {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.selected.blocked,
+.selected.loadfail,
+.selected.leaked,
+.selected.killed {
+  border-color: var(--coral);
+  background: rgba(232, 115, 90, 0.1);
+}
+
+.selected.isolated,
+.selected.allowed {
+  border-color: var(--sage);
+  background: rgba(127, 191, 142, 0.08);
+}
+
+.selected.timeout {
+  border-color: rgba(240, 238, 230, 0.4);
+}
+
+.title {
+  flex: 1 0 auto;
+  max-width: 100%;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-strong);
+}
+
+/* 宽屏卡片略矮一点：1280×800 中英文首屏都放得下全部卡片 */
+@media (min-width: 960px) {
+  .card {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+@media (hover: hover) {
+  .card:not([aria-disabled='true']):hover {
+    border-color: var(--amber-line);
+  }
+}
+
+/* 命中冲击：只动 transform / opacity，180ms；两个同样的关键帧交替使用以便重复触发。 */
+.hitA {
+  animation: hitA 180ms var(--ease-out);
+}
+
+.hitB {
+  animation: hitB 180ms var(--ease-out);
+}
+
+@keyframes hitA {
+  from {
+    transform: scale(0.97);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes hitB {
+  from {
+    transform: scale(0.97);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}

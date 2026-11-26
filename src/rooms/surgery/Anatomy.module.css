@@ -1,0 +1,209 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  --indent: 14px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.size {
+  font-size: 12px;
+  color: var(--text-2);
+}
+
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.line {
+  border-radius: var(--radius-s);
+}
+
+.hot {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-s);
+  background: var(--amber-soft);
+  box-shadow: inset 2px 0 0 var(--amber);
+  margin-block: 2px;
+  padding: 4px 8px 4px 12px;
+}
+
+.row {
+  display: block;
+  min-width: 0;
+}
+
+.indent {
+  padding-left: var(--indent);
+}
+
+/* "total", 原值 [输入框] 徽章：同一行、不换行。 */
+.editRow {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.editRow > :last-child {
+  margin-left: 4px;
+}
+
+.str {
+  color: var(--code-str);
+}
+
+.cm {
+  color: var(--code-cm);
+}
+
+.was {
+  color: var(--text-3);
+}
+
+.input {
+  width: 84px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: var(--radius-s);
+  border: 1px solid var(--amber);
+  background: var(--amber-soft);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 16px;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+
+.input:disabled {
+  opacity: 0.6;
+}
+
+.err {
+  margin: -6px 0 0;
+  font-size: 13px;
+  color: var(--coral);
+}
+
+/* 没有错误时不占行（抵消父级 gap），但保留在无障碍树里，出错时 aria-live 能播报。 */
+.err:empty {
+  margin-top: -12px;
+}
+
+.more {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.moreSum {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.moreSum::-webkit-details-marker {
+  display: none;
+}
+
+.moreSum::before {
+  content: '▸';
+  font-size: 12px;
+  color: var(--text-3);
+}
+
+.more[open] > .moreSum::before {
+  content: '▾';
+}
+
+@media (hover: hover) {
+  .moreSum:hover {
+    color: var(--amber);
+  }
+}
+
+.sig {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.sig[data-on='true'] {
+  color: var(--sage);
+}
+
+@media (min-width: 640px) {
+  .wrap {
+    --indent: 22px;
+  }
+
+  .h2 {
+    font-size: 20px;
+  }
+
+  .tree {
+    font-size: 14px;
+    line-height: 2.1;
+  }
+}
+
+/* 宽屏右栏要在首屏放下输入框、开关和按钮：标题与可编辑记录收紧一点。 */
+@media (min-width: 960px) {
+  .wrap {
+    gap: 10px;
+  }
+
+  .head {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .h2 {
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .size {
+    font-size: 11px;
+  }
+
+  .hot {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+}

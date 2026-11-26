@@ -1,0 +1,183 @@
+.section {
+  /* 窄屏步骤条吸顶：滚到结果区时留出它的高度。 */
+  scroll-margin-top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.live {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* 上一轮：灰显对照 */
+.prev {
+  opacity: 0.6;
+  border-style: dashed;
+}
+
+.empty {
+  margin: 0;
+  padding: 20px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-l);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  min-width: 0;
+}
+
+.card[data-tone='coral'] {
+  border-color: rgba(232, 115, 90, 0.35);
+}
+
+.card[data-tone='sage'] {
+  border-color: rgba(127, 191, 142, 0.35);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.runs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.run {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.runLabel {
+  font-size: 12px;
+}
+
+.receipt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border-radius: var(--radius-s);
+  background: var(--star-white);
+  color: #1b1a17;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.rHead {
+  font-weight: 600;
+}
+
+.rRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.rTotal {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed #8a877c;
+  font-weight: 600;
+}
+
+.forged {
+  color: #b23f26;
+}
+
+.rKey {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #5c5a52;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  padding: 12px;
+  min-height: 72px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-s);
+  font-size: 13px;
+  color: var(--text-2);
+}
+
+.reject {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px dashed rgba(232, 115, 90, 0.5);
+  border-radius: var(--radius-m);
+  min-width: 0;
+}
+
+.rejectTitle {
+  font-size: 16px;
+  color: var(--coral);
+}
+
+.rejectSig {
+  font-size: 12px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.verdict {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+@media (min-width: 640px) {
+  .card {
+    padding: 18px;
+  }
+
+  .receipt {
+    font-size: 13px;
+    padding: 14px 16px;
+  }
+
+  .verdict {
+    font-size: 15px;
+  }
+}

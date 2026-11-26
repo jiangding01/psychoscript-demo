@@ -1,0 +1,190 @@
+/* 步骤条：吸顶（窄屏 top 0；宽屏在右栏顶部 top 16px）。背景不透明，滚动时盖住下面的内容。 */
+.bar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: var(--radius-m);
+  background: var(--bg-cell);
+  border: 1px solid var(--line-strong);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+/* 窄屏：只留 8px 小圆点，当前步拉长成胶囊；编号和短标签只给读屏。 */
+.dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  font-size: 0;
+  overflow: hidden;
+}
+
+.dot svg {
+  display: none;
+}
+
+.step[data-state='done'] .dot {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+
+.step[data-state='current'] .dot {
+  width: 18px;
+  background: var(--amber);
+  border-color: var(--amber);
+}
+
+.name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hint {
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-strong);
+}
+
+.count {
+  margin-right: 6px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--amber);
+}
+
+/* 窄屏吸顶条只留提示第一句，幂等键那半句宽屏才显示（窄屏开关旁的提示已说明幂等键）。 */
+.extra {
+  display: none;
+}
+
+.bar[data-done='true'] .count {
+  color: var(--sage);
+}
+
+@media (min-width: 640px) {
+  .bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 12px;
+  }
+
+  .list {
+    gap: 8px;
+  }
+
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    white-space: nowrap;
+    color: var(--text-2);
+  }
+
+  /* 步与步之间的连线 */
+  .step + .step::before {
+    content: '';
+    width: 24px;
+    height: 1px;
+    margin-right: 0;
+    background: var(--line-strong);
+  }
+
+  .step[data-state='done'] + .step::before {
+    background: rgba(127, 191, 142, 0.4);
+  }
+
+  .dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    border-color: rgba(255, 255, 255, 0.22);
+    color: var(--text-2);
+  }
+
+  .dot svg {
+    display: block;
+  }
+
+  .step[data-state='done'] .dot {
+    background: var(--sage-soft);
+    border-color: transparent;
+    color: var(--sage);
+  }
+
+  .step[data-state='current'] {
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  .step[data-state='current'] .dot {
+    width: 24px;
+    color: var(--on-amber);
+  }
+
+  .name {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+
+  .hint {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .extra {
+    display: inline;
+  }
+}
+
+/* 宽屏：整个右栏已吸顶，步骤条自己不再 sticky；右栏只有 380–460px，连线缩短。 */
+@media (min-width: 960px) {
+  .bar {
+    position: static;
+    padding: 10px 14px;
+    gap: 6px;
+  }
+
+  .list {
+    gap: 6px;
+  }
+
+  .step {
+    gap: 6px;
+  }
+
+  .step + .step::before {
+    width: 12px;
+  }
+}

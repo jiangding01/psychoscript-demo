@@ -1,0 +1,118 @@
+.panel {
+  min-width: 0;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+.code {
+  margin: 0;
+  padding: 18px 0;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  line-height: 2;
+  color: var(--text);
+  overflow-x: auto;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 18px;
+  min-width: max-content;
+  transition: opacity 200ms ease;
+}
+
+.num {
+  flex: none;
+  width: 28px;
+  color: var(--text-3);
+  margin-right: -12px;
+}
+
+.text {
+  white-space: pre;
+}
+
+.dim {
+  opacity: 0.75;
+}
+
+.active[data-tone='amber'] {
+  background: rgba(242, 184, 75, 0.08);
+}
+
+.active[data-tone='amber'] .num {
+  color: var(--amber);
+}
+
+.active[data-tone='sage'] {
+  background: rgba(127, 191, 142, 0.1);
+}
+
+.active[data-tone='sage'] .num {
+  color: var(--sage);
+}
+
+.tag {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.kw {
+  color: var(--code-kw);
+}
+
+.hi {
+  color: var(--amber);
+}
+
+.str {
+  color: var(--code-str);
+}
+
+.cm {
+  color: var(--code-cm);
+}
+
+/* 很窄的屏幕放不下行尾标注，隐藏（状态仍在右上角徽章里）。 */
+@media (max-width: 419px) {
+  .tag {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .code {
+    font-size: 15px;
+  }
+}

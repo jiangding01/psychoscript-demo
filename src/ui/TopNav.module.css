@@ -1,0 +1,134 @@
+.header {
+  border-bottom: 1px solid var(--line);
+}
+
+.inner {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-decoration: none;
+  flex: none;
+}
+
+.brandText {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nav {
+  display: flex;
+  gap: 4px;
+}
+
+.lang {
+  flex: none;
+  white-space: nowrap;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.link {
+  white-space: nowrap;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  font-size: 14px;
+  color: var(--text-2);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.link[data-current] {
+  display: none;
+}
+
+.full {
+  display: none;
+}
+
+/* 窄屏：站名 + 两个房间 + 语言按钮放不下一行，站名只留图标（链接的 aria-label 仍是站名）。
+   英文站名更长，419px 以下就隐藏；中文到 359px 以下（如 320 宽）也隐藏。 */
+@media (max-width: 419px) {
+  .brandText:lang(en) {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .brandText {
+    display: none;
+  }
+}
+
+@media (hover: hover) {
+  .lang:hover {
+    color: var(--amber);
+    background: var(--surface-2);
+  }
+
+  .link:hover {
+    color: var(--amber);
+    background: var(--surface-2);
+  }
+}
+
+@media (min-width: 640px) {
+  .inner {
+    min-height: 64px;
+  }
+
+  .brandText {
+    font-size: 16px;
+  }
+
+  .link {
+    padding: 0 16px;
+    color: var(--text);
+  }
+
+  .link[data-current] {
+    display: inline-flex;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-strong);
+  }
+
+  .full {
+    display: inline;
+  }
+
+  .short {
+    display: none;
+  }
+}
+

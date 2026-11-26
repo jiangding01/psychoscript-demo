@@ -1,0 +1,815 @@
+.main {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 18px var(--gutter) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+/* ---------- 首屏：手机单列，桌面左文右图 ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'intro' 'figure' 'meta' 'code' 'dock';
+  gap: 12px;
+}
+
+.intro {
+  grid-area: intro;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: rgba(240, 238, 230, 0.96);
+}
+
+.lead {
+  margin: 0;
+  font-size: 14px;
+  color: rgba(240, 238, 230, 0.7);
+}
+
+.leadLong {
+  display: none;
+}
+
+.leadCode {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  color: var(--amber);
+}
+
+/* 星空 */
+.figure {
+  grid-area: figure;
+  margin: 0;
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-l);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-deep);
+}
+
+.figHead {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.figLabel {
+  color: var(--text-2);
+}
+
+.figLabelLong,
+.figCount,
+.caption {
+  display: none;
+}
+
+.skyFrame {
+  overflow: hidden;
+}
+
+/* 手机遥测行 */
+.metaLine {
+  grid-area: meta;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 12px;
+  line-height: 1.75;
+  color: var(--text-2);
+}
+
+.metaLabel {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+.metaLine b {
+  font-weight: 400;
+  color: var(--text-strong);
+}
+
+/* 手机「当前行」 */
+.codeLine {
+  grid-area: code;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-m);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: clamp(11.5px, 3.3vw, 13px);
+  min-width: 0;
+}
+
+.codeDot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-pill);
+  background: var(--amber);
+}
+
+.codeLine[data-tone='sage'] .codeDot {
+  background: var(--sage);
+}
+
+.codeText {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text);
+  min-width: 0;
+}
+
+/* <420px 只显示 await nextVisitor()（或 sky.push(...)），保留右侧「停在这里」。 */
+.codeShort {
+  display: none;
+}
+
+@media (max-width: 419px) {
+  .codeLong {
+    display: none;
+  }
+
+  .codeShort {
+    display: inline;
+  }
+}
+
+.codeTag {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+}
+
+/* 「停在这里」胶囊：挂起时从代码行收拢出来，之后缓慢呼吸。 */
+.pill {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 22px;
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  background: var(--amber);
+  color: var(--on-amber);
+  white-space: nowrap;
+  transform-origin: right center;
+  animation:
+    pillIn 240ms ease-in-out both,
+    breathe 2.4s ease-in-out 240ms infinite;
+}
+
+.codeLine .pill {
+  line-height: 20px;
+  padding: 0 8px;
+}
+
+@keyframes pillIn {
+  from {
+    opacity: 0;
+    transform: scaleX(2.2) scaleY(0.7);
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.waking,
+.running {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: nowrap;
+  animation: breathe 1.2s ease-in-out infinite;
+}
+
+.waking {
+  color: var(--amber);
+}
+
+.running {
+  color: var(--sage);
+}
+
+/* 操作区：手机上贴底 */
+.dock {
+  grid-area: dock;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 12px var(--gutter) calc(4px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pickerWrap {
+  display: none;
+}
+
+.pickerWrap[data-open] {
+  display: block;
+  animation: rowIn 200ms var(--ease-out) both;
+}
+
+@keyframes rowIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.choice {
+  flex: none;
+  min-height: 54px;
+  max-width: 40%;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.choice:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.choiceDot {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+}
+
+.choiceWord {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chev {
+  flex: none;
+  transform: rotate(180deg);
+  transition: transform 200ms ease;
+  color: var(--text-3);
+}
+
+.chev[data-open] {
+  transform: rotate(0deg);
+}
+
+.cta {
+  flex: 1 1 auto;
+  min-height: 54px;
+  padding: 0 20px;
+}
+
+/* 英文较长的按钮文字（Take another baton）在 375 宽时换行而不是撑出横向滚动；选择器加一级压过按钮自身的 nowrap。 */
+.actions .cta {
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.howLink {
+  display: none;
+}
+
+/* 「接住它」不可用时用 aria-disabled（仍可聚焦），外观与禁用一致。选择器加倍提高优先级，压过按钮自身的 hover / active。 */
+.cta.cta[aria-disabled='true'],
+.cta.cta[aria-disabled='true']:hover,
+.cta.cta[aria-disabled='true']:active {
+  background: rgba(242, 184, 75, 0.35);
+  color: rgba(26, 18, 6, 0.8);
+  cursor: default;
+  transform: none;
+}
+
+/* 手机：选择器是 dock 上方弹出的底部面板，不把 dock 撑高；页面滚动时给贴底的 dock 留出位置。 */
+@media (max-width: 639px) {
+  :global(html):has(.dock) {
+    scroll-padding-bottom: 168px;
+  }
+
+  .pickerWrap[data-open] {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    padding: 12px var(--gutter) 8px;
+    background: var(--bg);
+    border-top: 1px solid var(--line-strong);
+    border-radius: var(--radius-l) var(--radius-l) 0 0;
+    box-shadow: 0 -16px 32px rgba(0, 0, 0, 0.45);
+  }
+}
+
+.dockLinks {
+  display: flex;
+  justify-content: center;
+  margin-top: -6px;
+}
+
+.roomLinkWrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+.roomLink {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: 13px;
+  text-decoration: none;
+  color: var(--text-2);
+}
+
+.sep {
+  color: var(--text-3);
+}
+
+/* 状态卡：冲突 / 限流 / 出错 / 结果 */
+.card {
+  border-radius: var(--radius-m);
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  animation: rowIn 240ms var(--ease-out) both;
+}
+
+/* 可收起状态卡（FoldCard）：标题行 + 关键数字 | 「详情」开关；手机上正文默认收起。 */
+.cardTop {
+  align-self: stretch;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardSum {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardToggle {
+  flex: none;
+  min-height: 44px;
+  margin: -12px -8px -10px 0;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.cardBody {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.card[data-open] .cardBody {
+  display: flex;
+}
+
+.cardHead {
+  font-size: 16px;
+  line-height: 1.5;
+  color: rgba(240, 238, 230, 0.96);
+}
+
+.cardMeta {
+  font-size: 12px;
+  color: rgba(240, 238, 230, 0.6);
+}
+
+.cardShort {
+  font-size: 13px;
+  color: var(--text);
+}
+
+.cardText {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.result {
+  background: var(--surface-2);
+  border-color: rgba(127, 191, 142, 0.3);
+}
+
+.resultBaton {
+  font-size: 18px;
+  line-height: 1.4;
+  color: rgba(240, 238, 230, 0.96);
+}
+
+.inlineCode {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--amber);
+  white-space: nowrap;
+}
+
+.resultLinks {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -12px -8px;
+}
+
+.resultLinks .roomLink::after {
+  content: '\00a0→';
+}
+
+.stats {
+  display: none;
+}
+
+/* ---------- 下方各区 ---------- */
+.how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  scroll-margin-top: 24px;
+}
+
+.howCode {
+  min-width: 0;
+}
+
+.howSide {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  overflow: hidden;
+}
+
+.step {
+  background: var(--bg-cell);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 4px 12px;
+  align-items: baseline;
+}
+
+.stepN {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: rgba(240, 238, 230, 0.5);
+}
+
+.stepTitle {
+  color: var(--text-strong);
+}
+
+.stepText {
+  font-size: 14px;
+  color: rgba(240, 238, 230, 0.6);
+}
+
+.stepVal {
+  /* 窄屏：数值换到第二行，标题和说明不被挤成一两个词一行。 */
+  grid-column: 2;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: rgba(240, 238, 230, 0.7);
+  white-space: nowrap;
+}
+
+.why {
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding: 18px 20px;
+}
+
+.why p {
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+
+.history,
+.rooms {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+
+.roomGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 16px;
+}
+
+.roomCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--radius-l);
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.roomName {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-strong);
+}
+
+.roomText {
+  font-size: 15px;
+  color: rgba(240, 238, 230, 0.7);
+}
+
+.roomGo {
+  font-size: 13px;
+  color: var(--text);
+  transition: color 160ms ease;
+}
+
+@media (hover: hover) {
+  .roomLink:hover {
+    color: var(--amber);
+  }
+
+  .roomCard:hover {
+    border-color: var(--amber-line);
+    background: var(--surface-2);
+  }
+
+  .roomCard:hover .roomGo {
+    color: var(--amber);
+  }
+}
+
+/* ---------- 平板及以上 ---------- */
+@media (min-width: 640px) {
+  .main {
+    padding: 40px var(--gutter) 96px;
+    gap: 72px;
+  }
+
+  .hero {
+    grid-template-areas: 'intro' 'figure' 'dock' 'stats';
+    gap: 24px;
+  }
+
+  .intro {
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 40px;
+    line-height: 1.2;
+  }
+
+  .leadShort {
+    display: none;
+  }
+
+  .leadLong {
+    display: block;
+    font-size: 18px;
+    max-width: 30em;
+    color: rgba(240, 238, 230, 0.78);
+  }
+
+  .figure {
+    background: var(--surface-1);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .figHead {
+    position: static;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .figLabel {
+    color: var(--text-3);
+  }
+
+  .figLabelLong {
+    display: inline;
+  }
+
+  .figLabelShort {
+    display: none;
+  }
+
+  .figCount {
+    display: inline;
+    font-size: 13px;
+    color: rgba(240, 238, 230, 0.7);
+  }
+
+  .skyFrame {
+    border-radius: var(--radius-m);
+  }
+
+  .caption {
+    display: block;
+    font-size: 13px;
+    color: rgba(240, 238, 230, 0.6);
+  }
+
+  .metaLine,
+  .codeLine,
+  .choice,
+  .dockLinks {
+    display: none;
+  }
+
+  .dock {
+    position: static;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    gap: 16px;
+  }
+
+  .pickerWrap {
+    display: block;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .cta {
+    flex: none;
+    min-height: 52px;
+    padding: 0 28px;
+  }
+
+  .howLink {
+    display: inline-flex;
+  }
+
+  .stats {
+    grid-area: stats;
+    display: grid;
+  }
+
+  .step {
+    padding: 16px 20px;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
+
+  .stepVal {
+    grid-column: auto;
+  }
+
+  /* 宽屏状态卡正文始终展开，不要开关。 */
+  .cardToggle {
+    display: none;
+  }
+
+  .cardBody {
+    display: flex;
+  }
+
+  .h2 {
+    font-size: 28px;
+  }
+
+  .roomGrid {
+    gap: 20px;
+  }
+
+  .roomCard {
+    padding: 24px;
+  }
+
+  .roomName {
+    font-size: 22px;
+  }
+}
+
+/* ---------- 桌面：左文右图 ---------- */
+@media (min-width: 1024px) {
+  .main {
+    padding-top: 56px;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      'intro figure'
+      'dock figure'
+      'stats figure';
+    column-gap: 48px;
+    row-gap: 24px;
+  }
+
+  .intro {
+    padding-top: 24px;
+    gap: 24px;
+  }
+
+  .title {
+    font-size: 56px;
+  }
+
+  .figure {
+    align-self: start;
+  }
+
+  .how {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 32px;
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,12 @@
+命令: node --import ./scripts/noBuffer.ts scripts/evidence/relay.ts
+Node: v24.22.2
+psychoscript: 0.3.0
+日期: 2026-11-26T12:08:38.324Z
+---- 原始输出 ----
+初始快照: 6817 B
+第 10 步: 12129 B, gzip 2817 B, 星星 10
+第 100 步: 61871 B, gzip 8869 B, 星星 100
+第 120 步: 73008 B, gzip 10200 B, 星星 120
+120 步后快照: 原始 73008 B, gzip 10200 B
+120 步累计（含增长期）恢复耗时: p50 1.25 ms, p90 2.35 ms
+120 星快照上恢复+跑一步（50 次，暖启动）: p50 1.29 ms, p90 1.84 ms, max 6.25 ms
