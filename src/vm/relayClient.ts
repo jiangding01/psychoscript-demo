@@ -7,7 +7,7 @@
 // - HTTP 非 2xx 抛 HttpError，只有 fetch 本身失败才是 NetworkError；所有请求与恢复都接受同一个 AbortSignal。
 import { BASELINE, GENESIS_JSON } from '../../worker/genesis.ts'
 import { DEVICE_HEADER, PARENT_HEADER, RELAY_HEADER, RELAY_HEADER_VALUE } from '../../worker/protocol.ts'
-import type { ErrorDTO, Handoff, PostOkDTO, ReportDTO, SnapDTO, StateDTO } from '../../worker/protocol.ts'
+import type { ErrorDTO, Handoff, PostOkDTO, ReportDTO, ReportReqDTO, SnapDTO, StateDTO } from '../../worker/protocol.ts'
 import { missingFeatures } from './features.ts'
 import { gunzip, gzip } from './gzip.ts'
 import { MAX_ATTEMPTS } from './relayConstants.ts'
@@ -192,13 +192,13 @@ export const fetchState = async (opts: ClientOptions = {}): Promise<Remote> => {
   return decodeState(await readJson<StateDTO>(res, opts.signal))
 }
 
-/** 上报链头恢复失败。上报本身失败（网络、限流）不影响页面，只记日志；只有卸载 abort 会抛出。 */
+/** 上报链头恢复失败（带本页 build，服务端只采纳同 build 的上报）。上报本身失败（网络、限流、build 不符）不影响页面，只记日志；只有卸载 abort 会抛出。 */
 export const reportFailure = async (v: number, opts: ClientOptions = {}): Promise<ReportDTO | null> => {
   try {
     const res = await request(opts.fetch ?? globalFetch, '/api/relay/report', {
       method: 'POST',
       headers: { 'content-type': 'application/json', [RELAY_HEADER]: RELAY_HEADER_VALUE },
-      body: JSON.stringify({ v }),
+      body: JSON.stringify({ v, build: BASELINE.build } satisfies ReportReqDTO),
       signal: opts.signal,
     })
     return await readJson<ReportDTO>(res, opts.signal)

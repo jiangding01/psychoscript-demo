@@ -1,13 +1,13 @@
 命令: node scripts/evidence/surgery.ts
 Node: v24.22.2
-psychoscript: 0.3.0
-日期: 2026-11-26T12:08:25.972Z
+psychoscript: 0.4.0
+日期: 2026-11-30T02:23:42.428Z
 ---- 原始输出 ----
 口径: Node（有 Buffer）
-toBytes 字节数: 6280
-gzip 字节数: 1721
-records 条数: 92
-format: 3
-header.build: 0.3.0+b06ae46f1c1c9908
+toBytes 字节数: 6352
+gzip 字节数: 1728
+records 条数: 93
+format: 4
+header.build: 0.4.0+06b194194a7534a9
 header.hosts: 155dca5621dad912
 vars: {"budget":100,"total":80}

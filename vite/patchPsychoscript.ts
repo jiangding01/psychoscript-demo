@@ -1,4 +1,4 @@
-// Safari 补丁：psychoscript 0.3.0 的 dist/runtime/limits.js 在模块求值时计算 `1n << BigInt(1 << 20)`，
+// Safari 补丁：psychoscript 0.3.0 / 0.4.0 的 dist/runtime/limits.js（两版逐字相同） 在模块求值时计算 `1n << BigInt(1 << 20)`，
 // Safari（JavaScriptCore）的 BigInt 上限约 2^20 位，这一行直接抛 RangeError，整个运行时加载失败。
 // 这里在 load 钩子里定点替换：不再预先构造 2^(2^20)，改为「绝对值右移 2^20 位后为 0」，与原判定严格等价：
 //   原：v < 2^N && v > -2^N  ⇔  |v| < 2^N  ⇔  (|v| >> N) === 0n

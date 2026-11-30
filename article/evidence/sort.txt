@@ -1,7 +1,7 @@
 命令: node scripts/evidence/sort.ts
 Node: v24.22.2
-psychoscript: 0.3.0
-日期: 2026-11-26T12:08:25.767Z
+psychoscript: 0.4.0
+日期: 2026-11-30T02:23:42.081Z
 ---- 原始输出 ----
-{"ok":true,"value":[1,10,9],"metadata":null}
-value = [1,10,9]
+{"ok":true,"value":[1,9,10],"metadata":null}
+value = [1,9,10]

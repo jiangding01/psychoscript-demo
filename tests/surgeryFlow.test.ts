@@ -7,6 +7,7 @@ import { verdictOf } from '../src/rooms/surgery/surgeryMachine.ts'
 import type { Outcome, Run } from '../src/rooms/surgery/surgeryMachine.ts'
 import { findOrder, getOrders, inspectSnapshot, patchVar, resetLedger } from '../src/vm/surgery.ts'
 import type { Snap, SnapRecord } from '../src/vm/surgery.ts'
+import { BASELINE } from '../worker/baseline.ts'
 
 /** 一轮实验：新账本，对同一份快照按同一设置恢复 times 次。 */
 const experiment = async (flags: { hmac: boolean; idem: boolean }, total: number, times: number) => {
@@ -101,7 +102,7 @@ describe('手术台：快照解剖是真数据', () => {
   it('inspectSnapshot 读出真实结构，patchVar 只改 order.total', async () => {
     resetLedger()
     const { kit, snap } = await prepareKit()
-    assert.equal(snap.format, 3)
+    assert.equal(snap.format, BASELINE.format)
     assert.equal(snap.vars.budget, 100)
     assert.equal(snap.vars.total, 80)
     assert.ok(snap.orderIndex > 0 && snap.recordCount > snap.orderIndex)

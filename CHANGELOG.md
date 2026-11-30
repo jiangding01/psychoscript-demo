@@ -1,5 +1,25 @@
 # 更新日志 / Changelog
 
+## 0.3.0（2026-11-30）
+
+升级 psychoscript 0.4.0；接力数据从头开始。 / Upgrade to psychoscript 0.4.0; the relay starts over.
+
+### 变更 / Changed
+
+- **升级 psychoscript 0.3.0 → 0.4.0（精确锁定）。** 快照格式号 3 → 4，build 变为 `0.4.0+9b6601c4b55a8ff8`；三个房间行为不变，Safari BigInt 补丁与 setImmediate 补丁仍需要、仍生效。 / **psychoscript 0.3.0 → 0.4.0 (exact pin).** Snapshot format 3 → 4 and a new build ID; the three rooms behave the same, and the Safari BigInt patch and setImmediate polyfill are still needed and still applied.
+- **接力数据从头开始（存储实例改名为 relay-v5，旧 relay-v4 数据保留未删）。** 0.3.0 的快照无法在 0.4.0 下恢复。 / **The relay starts over from the genesis snapshot (storage instance renamed to relay-v5; relay-v4 data kept, not deleted).** 0.3.0 snapshots cannot be restored by 0.4.0.
+- 快照格式号不再写死：服务端校验比较 genesis 基准里的 `format`，构建期入口块断言的签名也由它拼出；升级时重跑 `npm run gen:genesis` 即可。 / The snapshot format is no longer hard-coded: validation and the entry-chunk check derive it from the genesis baseline.
+- 恢复前的特性检测按 0.4.0 重新审计，补 `DataView`、`ArrayBuffer.prototype.slice`（均为 ES2015，不会额外排除浏览器）。 / Feature detection re-audited for 0.4.0 (adds DataView and ArrayBuffer.prototype.slice).
+
+### 安全 / Security
+
+- **记录类型白名单（KNOWN_TYPES）**：服务端逐条检查快照记录的类型 `t`，只放行合法快照里出现过的类型；此前只靠混有全局名的已知字符串表判断，伪造的 `ArrayBuffer` / `Uint8Array` 等记录可能混过去。 / **Record-type allowlist**: each snapshot record's `t` must be a type real snapshots contain; previously a forged `ArrayBuffer` / `Uint8Array` record could slip through the known-strings table.
+- **恢复失败上报带 build**：服务端只采纳与当前基准同 build 的上报，缺失或不符返回 409 且不计数，堵住换存储实例后旧页面按旧版本号上报、撞上新链同号快照而误回滚的窗口。 / **Failure reports carry the build**: reports without it or from another build get 409 and are not counted, so stale pages cannot roll back the new chain.
+
+### 修复 / Fixed
+
+- 一致性检查页（`npm run parity -- --browser`）的沙箱 Worker 项按正式握手先等 `ready` 再发代码，不再必然失败。 / The parity page's sandbox-Worker check now waits for `ready` before sending code, as the real page does.
+
 ## 0.2.0（2026-11-26）
 
 手术台、靶场加引导并重排布局；接力房间与全站体验修复。 / Guided walkthroughs and new layouts for Surgery and the Sandbox range; UX fixes for the relay room and site-wide.
@@ -47,4 +67,4 @@ The first public release. A Psychoscript demo site: the VM runs entirely in the 
 
 ### 说明 / Notes
 
-- 删除一次性 spike 验证代码。 / Removed the one-off spike code.
+- 删除一次性 spike 验证代码。 / Removed the one-off spike verification code.

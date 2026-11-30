@@ -2,10 +2,9 @@
 import { COLORS, DEVICES, WORDS } from '../src/vm/choices.ts'
 import { RELAY_CODE } from '../src/vm/relayProgram.ts'
 import { BASELINE } from './baseline.ts'
-import { KNOWN_KEYS, KNOWN_STRINGS } from './knownStrings.ts'
+import { KNOWN_KEYS, KNOWN_STRINGS, KNOWN_TYPES } from './knownStrings.ts'
 
 export const MAX_SNAPSHOT_BYTES = 128 * 1024
-export const SNAPSHOT_FORMAT = 3
 const MAX_RECORDS = 3000
 const HEADER_KEYS = ['budget', 'build', 'hosts', 'limits', 'metadata', 'runId', 'sources']
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
@@ -16,8 +15,8 @@ const WORD_SET: ReadonlySet<string> = new Set(WORDS)
 const DEVICE_SET: ReadonlySet<string> = new Set(DEVICES)
 const SLOT_SETS: Record<string, ReadonlySet<string>> = { color: COLOR_SET, word: WORD_SET, device: DEVICE_SET }
 
-/** 基准：构建期由 scripts/genGenesis.ts 从 genesis 快照固化（worker/genesis.ts），每份快照的 header 都必须与之完全相等。 */
-export type Reference = { build: string; hosts: string; bytecode: string; sourceHash: string; runId: string; limits: string }
+/** 基准：构建期由 scripts/genGenesis.ts 从 genesis 快照固化（worker/baseline.ts），每份快照的 format 与 header 都必须与之完全相等。 */
+export type Reference = { format: number; build: string; hosts: string; bytecode: string; sourceHash: string; runId: string; limits: string }
 export type Verdict = { ok: true } | { ok: false; reason: string }
 
 const bad = (reason: string): Verdict => ({ ok: false, reason })
@@ -80,6 +79,12 @@ const checkCoords = (records: unknown[]): string | null => {
   return null
 }
 
+/** 每条记录必须是对象，且 t 是合法快照里出现过的类型（白名单由 gen:genesis 生成）。伪造的 ArrayBuffer / Bytes 等记录在这里被拒。 */
+const checkTypes = (records: unknown[]): string | null => {
+  for (const r of records) if (!isObj(r) || typeof r.t !== 'string' || !KNOWN_TYPES.has(r.t)) return 'unknown-type'
+  return null
+}
+
 export const validateSnapshot = (text: string, ref: Reference = BASELINE): Verdict => {
   if (text.length > MAX_SNAPSHOT_BYTES) return bad('too-large')
   try {
@@ -91,7 +96,8 @@ export const validateSnapshot = (text: string, ref: Reference = BASELINE): Verdi
     }
     if (!isObj(snap)) return bad('bad-shape')
     if (Object.keys(snap).sort().join() !== 'format,header,records,roots') return bad('bad-shape')
-    if (snap.format !== SNAPSHOT_FORMAT) return bad('bad-format')
+    // format 来自 genesis（build 全等已是主校验，这里是冗余检查，也让格式错误得到更准确的原因）。
+    if (snap.format !== ref.format) return bad('bad-format')
     const h = snap.header
     if (!isObj(h) || Object.keys(h).sort().join() !== HEADER_KEYS.join()) return bad('bad-header')
     const { build, hosts, runId, sources, limits, budget, metadata } = h
@@ -107,7 +113,7 @@ export const validateSnapshot = (text: string, ref: Reference = BASELINE): Verdi
     if (typeof s.hash !== 'string' || !HEX16.test(s.hash) || typeof s.bytecode !== 'string' || !HEX16.test(s.bytecode)) return bad('bad-sources')
     if (build !== ref.build || hosts !== ref.hosts || runId !== ref.runId || s.hash !== ref.sourceHash || s.bytecode !== ref.bytecode) return bad('build-mismatch')
     if (!Array.isArray(snap.roots) || !Array.isArray(snap.records) || snap.records.length > MAX_RECORDS) return bad('bad-records')
-    const r = walk(snap.records, runId) ?? walk(snap.roots, runId) ?? checkCoords(snap.records)
+    const r = checkTypes(snap.records) ?? walk(snap.records, runId) ?? walk(snap.roots, runId) ?? checkCoords(snap.records)
     if (r) return bad(r)
     return { ok: true }
   } catch {

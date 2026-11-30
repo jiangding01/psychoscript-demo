@@ -60,7 +60,7 @@ console.log(`  恢复+一步耗时 ms：首步 ${times[0]!.toFixed(1)}，p50 ${s
 const peeked = await peekSky(bytes)
 check('peekSky 读到同一片星空且不改变快照', peeked.stars.length === 120 && JSON.stringify(peeked.stars) === JSON.stringify(lastReport!.stars))
 check('gzip/gunzip 往返一致', dec(await gunzip(await gzip(bytes))) === dec(bytes))
-// 浏览器里没有 setImmediate：psychoscript 0.3.0 的 driver 靠它让出时间片，超过一个时间片的运行会失败。
+// 浏览器里没有 setImmediate：psychoscript 0.4.0 的 driver 靠它让出时间片，超过一个时间片的运行会失败。
 // 模拟浏览器环境再跑 300 步，确认正常的接力一步始终在一个时间片内完成（否则浏览器里会接不上）。
 {
   const g = globalThis as { setImmediate?: unknown }
@@ -104,7 +104,9 @@ expectReject('limits 带超时被拒', mutate(bytes, (s) => (s.header.limits = {
 expectReject('budget 夹带额外字段被拒', mutate(bytes, (s) => (s.header.budget.note = 'x')), 'bad-header')
 check('budget.activeMs 的值不参与判定（99999 仍通过）', validateSnapshot(mutate(bytes, (s) => (s.header.budget.activeMs = 99999))).ok)
 expectReject('runId 不一致被拒', mutate(bytes, (s) => (s.header.runId = '295ad2d5-c6f6-458a-9809-d07d65fe0e3c')), 'build-mismatch')
-expectReject('format 不对被拒', mutate(bytes, (s) => (s.format = 4)), 'bad-format')
+check('genesis 的 format 与基准一致', JSON.parse(GENESIS_JSON).format === BASELINE.format, `genesis ${JSON.parse(GENESIS_JSON).format} / 基准 ${BASELINE.format}`)
+expectReject('format 比基准大 1 被拒', mutate(bytes, (s) => (s.format = BASELINE.format + 1)), 'bad-format')
+expectReject('format 比基准小 1 被拒', mutate(bytes, (s) => (s.format = BASELINE.format - 1)), 'bad-format')
 expectReject('多个 source 被拒', mutate(bytes, (s) => s.header.sources.push(s.header.sources[0])), 'bad-sources')
 expectReject('非 JSON 被拒', 'not json', 'bad-json')
 expectReject('word 字段塞非白名单文字被拒', mutate(bytes, (s) => { for (const r of s.records) if (r.t === 'Object' && r.e?.[8] === 'word') r.e[9] = '加我微信 abc' }), 'bad-visitor-field')
@@ -118,6 +120,8 @@ check('快照里能找到 VM 内的星星对象（t = Obj）', !!vmStar(JSON.par
 expectReject('VM 内星星 x 超出 [0,1] 被拒', mutate(bytes, (s) => (vmStar(s).o[4] = 5)), 'bad-star-coord')
 expectReject('VM 内星星 y 改成引用被拒', mutate(bytes, (s) => (vmStar(s).o[7] = ['r', 0])), 'bad-star-coord')
 expectReject('宿主副本星星 x 超出 [0,1] 被拒', mutate(bytes, (s) => { for (const r of s.records) if (r.t === 'Object' && r.e?.[2] === 'x') r.e[3] = 5 }), 'bad-star-coord')
+expectReject('伪造 ArrayBuffer 记录被拒（KNOWN_TYPES 白名单）', mutate(bytes, (s) => s.records.push({ t: 'ArrayBuffer', f: [8] })), 'unknown-type')
+expectReject('伪造 Bytes 记录被拒', mutate(bytes, (s) => s.records.push({ t: 'Bytes', v: [] })), 'unknown-type')
 expectReject('新增未知对象键被拒', mutate(bytes, (s) => s.records.push({ t: 'Object', zzz: 1 })), 'unknown-key')
 expectReject('新增未知标识符字符串被拒', mutate(bytes, (s) => s.records.push({ t: 'Array', v: ['buyPillsAt.example.com'] })), 'unknown-string')
 expectReject('超大被拒', JSON.stringify({ pad: 'x'.repeat(MAX_SNAPSHOT_BYTES) }), 'too-large')

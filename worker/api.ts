@@ -1,9 +1,10 @@
 // /api/* 的 HTTP 层：同源与请求头校验、请求体流式读取、参数解析、状态码映射。
 // 只依赖 RelayApi 接口（生产是 DO stub，测试是内存服务），来源 IP 由调用方给出（见 index.ts 的 clientIp）。
+import { BASELINE } from './baseline.ts'
 import { parseVersion, readCapped } from './http.ts'
 import { ipPrefix } from './prefix.ts'
 import { DEVICE_HEADER, PARENT_HEADER, RELAY_HEADER, RELAY_HEADER_VALUE } from './protocol.ts'
-import type { ErrorDTO } from './protocol.ts'
+import type { ErrorDTO, ReportReqDTO } from './protocol.ts'
 import type { RelayApi } from './service.ts'
 
 /** 上传体（gzip）上限，流式读取，超过立即 413。 */
@@ -71,12 +72,17 @@ export const handleApi = async (req: Request, api: RelayApi, ip: string, colo = 
     const body = await readCapped(req.body, MAX_REPORT_BYTES)
     if (body === 'too-large') return error({ error: 'too-large' }, 413)
     let v: number | null = null
+    let build: unknown = undefined
     try {
-      v = parseVersion((JSON.parse(new TextDecoder().decode(body)) as { v?: unknown }).v)
+      const dto = JSON.parse(new TextDecoder().decode(body)) as Partial<Record<keyof ReportReqDTO, unknown>>
+      v = parseVersion(dto.v)
+      build = dto.build
     } catch {
       v = null
     }
     if (v === null) return error({ error: 'bad-version' }, 400)
+    // 只采纳与当前基准同一 build 的上报：换存储实例后版本号从头编，旧页面报的 v 可能恰好撞上新链的同号快照。
+    if (build !== BASELINE.build) return error({ error: 'build-mismatch' }, 409)
     const r = await api.report({ prefix, v })
     return r.status === 'ok' ? json(r.body) : error({ error: 'rate-limited' }, 429)
   }

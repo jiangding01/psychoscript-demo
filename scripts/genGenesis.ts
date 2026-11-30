@@ -5,12 +5,13 @@
 import { createInitialSnapshot } from '../src/vm/relay.ts'
 import { collectKnown, render as renderKnown } from './genKnown.ts'
 
-export type Baseline = { build: string; hosts: string; bytecode: string; sourceHash: string; runId: string; limits: string }
+export type Baseline = { format: number; build: string; hosts: string; bytecode: string; sourceHash: string; runId: string; limits: string }
 
-/** 从初始快照里取出基准。 */
+/** 从初始快照里取出基准（format 也从快照读，升级 psychoscript 后重跑 gen:genesis 即可，不在别处写死）。 */
 export const baselineOf = (json: string): Baseline => {
-  const h = (JSON.parse(json) as { header: { build: string; hosts: string; runId: string; limits: unknown; sources: { hash: string; bytecode: string }[] } }).header
-  return { build: h.build, hosts: h.hosts, bytecode: h.sources[0]!.bytecode, sourceHash: h.sources[0]!.hash, runId: h.runId, limits: JSON.stringify(h.limits) }
+  const snap = JSON.parse(json) as { format: number; header: { build: string; hosts: string; runId: string; limits: unknown; sources: { hash: string; bytecode: string }[] } }
+  const h = snap.header
+  return { format: snap.format, build: h.build, hosts: h.hosts, bytecode: h.sources[0]!.bytecode, sourceHash: h.sources[0]!.hash, runId: h.runId, limits: JSON.stringify(h.limits) }
 }
 
 /** 初始快照；budget.activeMs 取决于当时的耗时，归零后输出才稳定（activeMs 不参与任何判定，见 A1）。 */
@@ -23,7 +24,7 @@ export const genesisJson = async (): Promise<string> => {
 /** worker/baseline.ts：只有基准（首页主包可以引用，不会把 genesis 快照拖进来）。 */
 export const renderBaseline = (json: string): string =>
   `// 由 scripts/genGenesis.ts 生成，勿手改。\n` +
-  `// BASELINE：每份上传快照的 header 都必须与它完全相等（build / hosts / bytecode / sourceHash / runId / limits）。\n` +
+  `// BASELINE：每份上传快照的 format 与 header 都必须与它完全相等（format / build / hosts / bytecode / sourceHash / runId / limits）。\n` +
   `export const BASELINE = ${JSON.stringify(baselineOf(json), null, 2)} as const\n`
 
 /** worker/genesis.ts：genesis 快照本身（约 7 KB，只在 VM 异步块与 Worker 里用）。 */
@@ -41,5 +42,5 @@ if (process.argv[1]?.endsWith('genGenesis.ts')) {
   const k = await collectKnown()
   writeFileSync(new URL('../worker/knownStrings.ts', import.meta.url), renderKnown(k))
   console.log('genesis', json.length, 'B', JSON.stringify(baselineOf(json)))
-  console.log('knownStrings: strings', k.strings.length, 'keys', k.keys.length)
+  console.log('knownStrings: strings', k.strings.length, 'keys', k.keys.length, 'types', k.types.length)
 }

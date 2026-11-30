@@ -1,26 +1,26 @@
 命令: node scripts/evidence/redos.ts
 Node: v24.22.2
-psychoscript: 0.3.0
-日期: 2026-11-26T12:08:25.663Z
+psychoscript: 0.4.0
+日期: 2026-11-30T02:23:50.464Z
 ---- 原始输出 ----
-n=22 run=1 耗时=106 ms  未被打断，返回 false
-n=22 run=2 耗时=20 ms  未被打断，返回 false
+n=22 run=1 耗时=107 ms  未被打断，返回 false
+n=22 run=2 耗时=21 ms  未被打断，返回 false
 n=22 run=3 耗时=21 ms  未被打断，返回 false
 n=23 run=1 耗时=39 ms  未被打断，返回 false
-n=23 run=2 耗时=44 ms  未被打断，返回 false
-n=23 run=3 耗时=39 ms  未被打断，返回 false
-n=24 run=1 耗时=77 ms  未被打断，返回 false
-n=24 run=2 耗时=77 ms  未被打断，返回 false
-n=24 run=3 耗时=77 ms  未被打断，返回 false
-n=25 run=1 耗时=153 ms  未被打断，返回 false
-n=25 run=2 耗时=161 ms  未被打断，返回 false
-n=25 run=3 耗时=156 ms  未被打断，返回 false
-n=26 run=1 耗时=309 ms  未被打断，返回 false
-n=26 run=2 耗时=308 ms  未被打断，返回 false
-n=26 run=3 耗时=308 ms  未被打断，返回 false
-n=27 run=1 耗时=616 ms  未被打断，返回 false
-n=27 run=2 耗时=630 ms  未被打断，返回 false
-n=27 run=3 耗时=629 ms  未被打断，返回 false
-n=28 run=1 耗时=1256 ms  未被打断，返回 false
-n=28 run=2 耗时=1260 ms  未被打断，返回 false
-n=28 run=3 耗时=1263 ms  未被打断，返回 false
+n=23 run=2 耗时=40 ms  未被打断，返回 false
+n=23 run=3 耗时=40 ms  未被打断，返回 false
+n=24 run=1 耗时=81 ms  未被打断，返回 false
+n=24 run=2 耗时=79 ms  未被打断，返回 false
+n=24 run=3 耗时=79 ms  未被打断，返回 false
+n=25 run=1 耗时=157 ms  未被打断，返回 false
+n=25 run=2 耗时=157 ms  未被打断，返回 false
+n=25 run=3 耗时=158 ms  未被打断，返回 false
+n=26 run=1 耗时=315 ms  未被打断，返回 false
+n=26 run=2 耗时=311 ms  未被打断，返回 false
+n=26 run=3 耗时=316 ms  未被打断，返回 false
+n=27 run=1 耗时=625 ms  未被打断，返回 false
+n=27 run=2 耗时=620 ms  未被打断，返回 false
+n=27 run=3 耗时=623 ms  未被打断，返回 false
+n=28 run=1 耗时=1244 ms  未被打断，返回 false
+n=28 run=2 耗时=1256 ms  未被打断，返回 false
+n=28 run=3 耗时=1246 ms  未被打断，返回 false

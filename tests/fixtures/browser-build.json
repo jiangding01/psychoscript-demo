@@ -1,9 +1,10 @@
 {
-  "build": "0.3.0+283dbb58f6a79921",
+  "build": "0.4.0+9b6601c4b55a8ff8",
   "hosts": "52f6d314a090a894",
   "bytecode": "ea5b2617430eeee8",
   "sourceHash": "c53a9cee92a74bca",
   "limits": "{\"timeoutMs\":null,\"maxOutputBytes\":null}",
-  "globalNames": 49,
-  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/6.28899.6 Chrome/156.0.8078.100 Safari/537.36"
+  "globalNames": 50,
+  "ua": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "browser": "Chromium（Playwright 驱动的 Chrome 158，macOS），2026-11-30 由 npm run parity -- --browser 采集；WebKit 未自动采集，以 iPhone 线上接棒验收"
 }

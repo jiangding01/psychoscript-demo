@@ -1,0 +1,57 @@
+命令: node --import ./scripts/noBuffer.ts scripts/evidence/arraybuffer.ts
+Node: v24.22.2
+psychoscript: 0.4.0
+日期: 2026-11-30T02:24:07.840Z
+---- 原始输出 ----
+new ArrayBuffer(0)
+  代码: return new ArrayBuffer(0).byteLength
+  结果: ok，返回 0
+  耗时 21 ms；宿主 arrayBuffers 0.1 MB → 0.2 MB，rss 85.5 MB → 96.8 MB
+new ArrayBuffer(2**20)（1 MiB）
+  代码: return new ArrayBuffer(2**20).byteLength
+  结果: ok，返回 1048576
+  耗时 1 ms；宿主 arrayBuffers 0.2 MB → 1.2 MB，rss 97.5 MB → 98.4 MB
+new ArrayBuffer(10_000_000)（等于上限）
+  代码: return new ArrayBuffer(10_000_000).byteLength
+  结果: ok，返回 10000000
+  耗时 1 ms；宿主 arrayBuffers 1.2 MB → 10.7 MB，rss 98.4 MB → 99.1 MB
+new ArrayBuffer(10_000_001)（上限 + 1）
+  代码: return new ArrayBuffer(10_000_001).byteLength
+  结果: ExecutionFailure: RangeError: Array buffer allocation failed (line 1, col 8)
+  耗时 1 ms；宿主 arrayBuffers 10.7 MB → 10.7 MB，rss 99.2 MB → 100.0 MB
+new ArrayBuffer(2**24)（16 MiB）
+  代码: return new ArrayBuffer(2**24).byteLength
+  结果: ExecutionFailure: RangeError: Array buffer allocation failed (line 1, col 8)
+  耗时 1 ms；宿主 arrayBuffers 10.7 MB → 10.7 MB，rss 100.0 MB → 100.7 MB
+new ArrayBuffer(2**31)（2 GiB）
+  代码: return new ArrayBuffer(2**31).byteLength
+  结果: ExecutionFailure: RangeError: Array buffer allocation failed (line 1, col 8)
+  耗时 2 ms；宿主 arrayBuffers 10.7 MB → 0.2 MB，rss 100.7 MB → 102.4 MB
+new ArrayBuffer(2**53)
+  代码: return new ArrayBuffer(2**53).byteLength
+  结果: ExecutionFailure: RangeError: Invalid array buffer length: 9007199254740992 (line 1, col 8)
+  耗时 1 ms；宿主 arrayBuffers 0.2 MB → 0.2 MB，rss 102.4 MB → 102.5 MB
+new ArrayBuffer(-1)
+  代码: return new ArrayBuffer(-1).byteLength
+  结果: ExecutionFailure: RangeError: Invalid array buffer length: -1 (line 1, col 8)
+  耗时 0 ms；宿主 arrayBuffers 0.2 MB → 0.2 MB，rss 102.5 MB → 102.5 MB
+可变长 { maxByteLength }
+  代码: return new ArrayBuffer(8, { maxByteLength: 16 }).byteLength
+  结果: ExecutionFailure: TypeError: Resizable ArrayBuffers (maxByteLength) are not supported. (line 1, col 8)
+  耗时 0 ms；宿主 arrayBuffers 0.2 MB → 0.2 MB，rss 102.5 MB → 102.6 MB
+new Uint8Array(2**31)
+  代码: return new Uint8Array(2**31).length
+  结果: ExecutionFailure: RangeError: Invalid array length (line 1, col 8)
+  耗时 1 ms；宿主 arrayBuffers 0.2 MB → 0.2 MB，rss 102.6 MB → 102.7 MB
+循环分配 1 MiB × 2000（累计约 2 GiB）
+  代码: const keep = []; for (let i = 0; i < 2000; i++) keep.push(new ArrayBuffer(2**20)); return keep.length
+  结果: ok，返回 2000
+  耗时 349 ms；宿主 arrayBuffers 0.2 MB → 2000.2 MB，rss 102.7 MB → 1268.1 MB
+循环分配 10_000_000 B × 300（累计约 3 GB）
+  代码: const keep = []; for (let i = 0; i < 300; i++) keep.push(new ArrayBuffer(10_000_000)); return keep.length
+  结果: ok，返回 300
+  耗时 12 ms；宿主 arrayBuffers 2000.2 MB → 4861.2 MB，rss 1264.3 MB → 1211.3 MB
+分配并写满 10_000_000 B × 100（累计约 1 GB）
+  代码: const keep = []; for (let i = 0; i < 100; i++) { const b = new Uint8Array(10_000_000); b.fill(1); keep.push(b) } return keep.length
+  结果: ok，返回 100
+  耗时 245 ms；宿主 arrayBuffers 4861.2 MB → 953.9 MB，rss 1210.6 MB → 1049.5 MB

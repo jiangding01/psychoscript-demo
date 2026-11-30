@@ -15,6 +15,12 @@ export type PostOkDTO = { v: number; seq: number; history: Handoff[] }
 /** 非 2xx 的响应体。409 时带 state（conflict：链头已变；self-extend：你就是链头的上传者）；403 cooldown 时带 until。 */
 export type ErrorDTO = { error: string; state?: StateDTO; until?: number }
 
+/**
+ * POST /api/relay/report 的请求体：上报哪一棒恢复失败，以及上报页面自己的 build。
+ * build 缺失或与服务端当前基准不同（例如部署瞬间仍开着的旧页面）时服务端返回 409 build-mismatch，不计数。
+ */
+export type ReportReqDTO = { v: number; build: string }
+
 /** POST /api/relay/report 的响应。 */
 export type ReportDTO = { outcome: ReportOutcome; head: number }
 

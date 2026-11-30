@@ -9,6 +9,7 @@ import { gzip } from '../src/vm/gzip.ts'
 import { stepRelay } from '../src/vm/relay.ts'
 import { decodeState } from '../src/vm/relayClient.ts'
 import { validateSnapshot } from '../worker/validate.ts'
+import { BASELINE } from '../worker/baseline.ts'
 import type { StateDTO } from '../worker/protocol.ts'
 
 const arg = (name: string, def?: string) => {
@@ -48,7 +49,7 @@ if (cmd === 'state') {
   console.log('POST', res.status, (await res.text()).slice(0, 200))
 } else if (cmd === 'report') {
   const v = Number(arg('--v') ?? (await state()).head.v)
-  const res = await fetch(`${base}/api/relay/report`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-dev-ip': ip, 'x-relay': '1', origin: base }, body: JSON.stringify({ v }) })
+  const res = await fetch(`${base}/api/relay/report`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-dev-ip': ip, 'x-relay': '1', origin: base }, body: JSON.stringify({ v, build: BASELINE.build }) })
   console.log('REPORT', v, res.status, await res.text())
 } else {
   console.log('用法见文件头注释')

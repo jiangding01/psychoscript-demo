@@ -10,6 +10,7 @@ import {
 } from '../src/vm/relayClient.ts'
 import type { FetchLike, HandoffEvent, Remote, ResumeEnv } from '../src/vm/relayClient.ts'
 import { validateSnapshot } from '../worker/validate.ts'
+import { BASELINE } from '../worker/baseline.ts'
 import { missingFeatures } from '../src/vm/features.ts'
 import { toBase64 } from '../worker/http.ts'
 import type { Handoff, StateDTO } from '../worker/protocol.ts'
@@ -175,7 +176,7 @@ describe('runChecked：恢复失败的判定', () => {
     assert.ok(!r.ok && r.failure === 'incompatible')
     assert.equal(ran, false)
     const missing = missingFeatures({ Promise: {}, Object, AbortSignal: {}, Array })
-    for (const f of ['Promise.withResolvers', 'AbortSignal.any', 'AbortSignal.timeout', 'CompressionStream', 'setImmediate']) assert.ok(missing.includes(f), f)
+    for (const f of ['Promise.withResolvers', 'AbortSignal.any', 'AbortSignal.timeout', 'CompressionStream', 'setImmediate', 'DataView.prototype.setFloat64', 'ArrayBuffer.prototype.slice']) assert.ok(missing.includes(f), f)
     assert.deepEqual(missingFeatures(), [], 'Node（含补丁）环境齐全')
   })
 
@@ -225,7 +226,7 @@ describe('loadRelay：首屏一次 GET', () => {
     assert.equal(calls.length, 1)
   })
 
-  it('坏链头（能过服务端校验）：上报 {v}，并用父快照展示星空', async () => {
+  it('坏链头（能过服务端校验）：上报 {v, build}，并用父快照展示星空', async () => {
     const parent = await snapshotAt(2)
     const bad = corrupt(await snapshotAt(3))
     assert.deepEqual(validateSnapshot(dec(bad)), { ok: true }, '服务端校验放行')
@@ -235,7 +236,7 @@ describe('loadRelay：首屏一次 GET', () => {
     assert.ok(r.status === 'broken' && r.report?.wakes === 2)
     assert.equal(calls[1]!.url, '/api/relay/report')
     assert.equal(calls[1]!.method, 'POST')
-    assert.deepEqual(JSON.parse(dec(calls[1]!.body!)), { v: 3 })
+    assert.deepEqual(JSON.parse(dec(calls[1]!.body!)), { v: 3, build: BASELINE.build })
     assert.equal(calls[1]!.headers.get('x-relay'), '1')
     assert.equal(calls[1]!.headers.get('content-type'), 'application/json')
     assert.ok(r.status === 'broken' && r.reported)

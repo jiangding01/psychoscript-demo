@@ -4,6 +4,7 @@
 // 与正式页面一致：先补 setImmediate（加 ?nopolyfill 则不补，用于对照复测）。
 if (!new URLSearchParams(location.search).has('nopolyfill')) await Promise.all([import('../../src/vm/polyfillSetImmediate.ts'), import('../../src/vm/polyfillWithResolvers.ts')])
 const { probeBuild } = await import('./probe.ts')
+import type { FromWorker, ToWorker } from '../../src/vm/sandboxTypes.ts'
 
 type Row = { name: string; ok: boolean; detail: string }
 const rows: Row[] = []
@@ -35,7 +36,7 @@ await step('本地恢复一步（stepRelay + peekSky）', async () => {
 })
 
 // A1：signal 能否打断死循环（直接跑的、挂起后恢复的），且期间主线程的 20ms 计时器照常触发。
-// 不补 setImmediate 时（?nopolyfill）0.3.0 会在第一个时间片结束时以「setImmediate is not defined」失败，此项 FAIL。
+// 不补 setImmediate 时（?nopolyfill）0.4.0 会在第一个时间片结束时以「setImmediate is not defined」失败，此项 FAIL。
 await step('A1：AbortSignal 打断死循环且主线程不冻', async () => {
   const { abortProbeOk, probeAbort } = await import('./abortProbe.ts')
   const rs = await probeAbort(300)
@@ -44,19 +45,28 @@ await step('A1：AbortSignal 打断死循环且主线程不冻', async () => {
   return desc
 })
 
+// 与正式页面（src/vm/sandbox.ts）同一握手：Worker 加载完先发 {type:'ready'}，收到后才发代码，再等 {type:'result'}。
 await step('沙箱 Worker 加载并执行', () =>
   new Promise<string>((resolve, reject) => {
     const t0 = performance.now()
+    let readyMs: number | null = null
     const w = new Worker(new URL('../../src/vm/sandbox.worker.ts', import.meta.url), { type: 'module' })
-    const timer = setTimeout(() => (w.terminate(), reject(new Error('10 s 内没有回应'))), 10_000)
-    w.onmessage = (e: MessageEvent<{ status: string; result: unknown }>) => {
-      clearTimeout(timer)
-      w.terminate()
-      if (e.data.status === 'ok' && e.data.result === 2) resolve(`ready + 执行 ${Math.round(performance.now() - t0)} ms`)
-      else reject(new Error(JSON.stringify(e.data)))
+    const finish = (fn: () => void) => (clearTimeout(timer), w.terminate(), fn())
+    const timer = setTimeout(() => finish(() => reject(new Error(readyMs === null ? '10 s 内没有 ready' : '10 s 内没有结果'))), 10_000)
+    w.onmessage = (e: MessageEvent<FromWorker>) => {
+      const m = e.data
+      if (m.type === 'ready') {
+        if (readyMs !== null) return
+        readyMs = performance.now() - t0
+        const msg: ToWorker = { code: 'return 1 + 1', weather: false }
+        w.postMessage(msg)
+      } else if (m.type === 'result' && readyMs !== null) {
+        const { status, result } = m.outcome
+        if (status === 'ok' && result === 2) finish(() => resolve(`ready ${Math.round(readyMs!)} ms + 执行 ${Math.round(performance.now() - t0 - readyMs!)} ms`))
+        else finish(() => reject(new Error(JSON.stringify(m.outcome))))
+      } else finish(() => reject(new Error(`意外消息 ${JSON.stringify(m)}`)))
     }
-    w.onerror = (e) => (clearTimeout(timer), reject(new Error(e.message || 'worker error')))
-    w.postMessage({ code: 'return 1 + 1', weather: false })
+    w.onerror = (e) => finish(() => reject(new Error(e.message || 'worker error')))
   }),
 )
 

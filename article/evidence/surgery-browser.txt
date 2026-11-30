@@ -1,13 +1,13 @@
 命令: node --import ./scripts/noBuffer.ts scripts/evidence/surgery.ts
 Node: v24.22.2
-psychoscript: 0.3.0
-日期: 2026-11-26T12:08:38.588Z
+psychoscript: 0.4.0
+日期: 2026-11-30T02:23:42.306Z
 ---- 原始输出 ----
 口径: 浏览器（预加载 noBuffer.ts）
-toBytes 字节数: 6218
-gzip 字节数: 1708
-records 条数: 91
-format: 3
-header.build: 0.3.0+283dbb58f6a79921
+toBytes 字节数: 6290
+gzip 字节数: 1721
+records 条数: 92
+format: 4
+header.build: 0.4.0+9b6601c4b55a8ff8
 header.hosts: 155dca5621dad912
 vars: {"budget":100,"total":80}

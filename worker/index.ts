@@ -7,8 +7,12 @@ import type { StateDTO } from './protocol.ts'
 
 type Env = { RELAY: DurableObjectNamespace<RelayStore>; ASSETS: Fetcher }
 
-/** DO 实例名：换名即从 genesis（第 0 棒）重新开始。v4（0.2.0）：接力数据从头开始；旧 relay-v3 实例数据保留未删，回滚 = 改回 relay-v3 重新部署。 */
-const DO_NAME = 'relay-v4'
+/**
+ * DO 实例名：换名即从 genesis（第 0 棒）重新开始。
+ * v5（站点 0.3.0，psychoscript 0.4.0）：快照 format 3 → 4、build 改变，旧快照无法恢复，接力从头开始；
+ * 旧 relay-v4 实例数据保留未删，回滚 = 部署回 0.2.0（其 DO_NAME 为 relay-v4）。
+ */
+const DO_NAME = 'relay-v5'
 
 // 只存快照与血缘栈，不在服务端执行程序（免费版 CPU 不够）。逻辑在 service.ts / relayCore.ts，这里只是 RPC 外壳。
 export class RelayStore extends DurableObject<Env> {

@@ -19,8 +19,8 @@
 
 ## 已核实的前提
 
-1. 浏览器之间 build 一致：Chromium、Safari 27.2（补丁后）均为 `0.3.0+283dbb58f6a79921`。Node 因宿主有 `Buffer`（`globals.ts:182` 在**模块求值时**判断）多一个全局，build 为 `+b06ae46f…`。
-2. 0.3.0 在 Safari 加载即抛 RangeError，来源 `dist/runtime/limits.js` 的 `1n << BigInt(1 << 20)`。
+1. 浏览器之间 build 一致：0.3.0 时 Chromium、Safari 27.2（补丁后）均为 `0.3.0+283dbb58f6a79921`；升级 0.4.0 后 Chromium 实测 `0.4.0+9b6601c4b55a8ff8`（`tests/fixtures/browser-build.json`），Safari 待线上 iPhone 接棒验收。Node 因宿主有 `Buffer`（0.4.0 `dist/runtime/globals.js:155` 在**模块求值时**判断）多一个全局，build 为 `0.4.0+06b194194a7534a9`（0.3.0 时为 `+b06ae46f…`）。
+2. 0.3.0 在 Safari 加载即抛 RangeError，来源 `dist/runtime/limits.js` 的 `1n << BigInt(1 << 20)`；0.4.0 的 `limits.js` 与 0.3.0 逐字相同，构建期补丁仍需要、仍生效。
 3. 超时与限制写在快照 header：`limits` 取自快照而非 `Runtime.make`；计时为 `timeoutMs - budget.activeMs`，跨恢复累计（上游 `execute.ts:171-176, 189, 375, 437`）。
 
 ## 方案
@@ -33,7 +33,7 @@
 构建期 genGenesis（node --import noBuffer）──► worker/genesis.ts：初始快照 + 基准{build,hosts,bytecode,sourceHash,runId,limits}
 浏览器 ──GET /api/relay──► Worker ──► RelayStore DO
 浏览器 ◄── {head:{v,snap}, parent:{v,snap}|null, history} ──（首屏这一次 GET 带齐，接力复用）
-浏览器：恢复 head；失败 → POST /api/relay/report{v}，并用 parent（或 genesis）本地接一棒只展示
+浏览器：恢复 head；失败 → POST /api/relay/report{v, build}，并用 parent（或 genesis）本地接一棒只展示
        build 不一致直接停（显示不兼容，不上报不上传）
 浏览器 ──POST {parent:head.v, snapshot}──► Worker 校验 ──► DO：CAS（parent 必须等于链头；禁止自接）
 DO：同一链头收到 2 个不同前缀的失败上报 → 出栈回到父快照
@@ -44,7 +44,7 @@ DO：同一链头收到 2 个不同前缀的失败上报 → 出栈回到父快�
 3. **严格血缘栈 + 多来源回滚（v3，替代 v1 的环与 v2 的背书）**：DO 保存最近 10 份已接受快照组成的**血缘栈**（每份 `{v, parent, uploaderPrefix, at, device, colo, failReports:Set<prefix>}`），栈空时链头为内置 genesis。前缀 = IPv4 地址 / IPv6 /56（家宽常一次分到 /56 甚至 /48，按 /64 聚合可被同一用户轻易绕开）。
    - **只能接链头**：POST 的 `parent` 必须等于当前链头版本，否则 409 并返回最新链头。genesis 只在栈为空时可作 parent。
    - **禁止自接**：上传者前缀等于链头上传者前缀时 409 `self-extend`；客户端提示「你和上一棒来自同一个网络出口，等别人接一棒再来」，并允许本地接一棒（只展示不上传）。同一 NAT / CGNAT 后的读者会受影响，如实说明。
-   - **恢复失败上报**：只有两类算「失败」：VM 抛出的非 SnapshotError 异常；或超时——且 `signal.reason` 是超时、恢复全程 `document.visibilityState === 'visible'`、先 1500 ms 超时后再以 5000 ms 重试一次仍超时。卸载 / 离开页面引起的 abort、网络错误、build 不一致都**不上报**。满足条件才 POST `/api/relay/report {v}`。
+   - **恢复失败上报**：只有两类算「失败」：VM 抛出的非 SnapshotError 异常；或超时——且 `signal.reason` 是超时、恢复全程 `document.visibilityState === 'visible'`、先 1500 ms 超时后再以 5000 ms 重试一次仍超时。卸载 / 离开页面引起的 abort、网络错误、build 不一致都**不上报**。满足条件才 POST `/api/relay/report {v, build}`；服务端只采纳 build 与当前基准相同的上报，缺失或不符返回 409 `build-mismatch` 且不计数（堵住换存储实例后旧页面按旧版本号上报、恰好撞上新链同号快照的窗口）。
    - **回滚冷却**：快照因上报出栈时，其上传者前缀进入 24 小时冷却（禁止 POST 接力，且其上报不计数），单来源最多造成一次回滚；冷却表与限流表共用上限与过期清理。服务端记录上报前缀（排除该快照的上传者），**达到 2 个不同前缀**即把链头出栈，回到它的父快照（父快照原样保留，不丢数据）。
    - **回滚前的读者**：恢复失败后在本地用链头的父快照（GET 时一并返回 `parent` 快照，没有则 genesis）接一棒并展示，但不上传，文案说明「这一棒暂时坏了，正在等更多读者确认」。
    - **代价上限**：每位读者最多 2 次恢复（链头 + 父快照）；单来源攻击者每次只能在**别人**上传的链头上叠一份坏快照，2 位读者上报后自动回滚，好快照全部保留；伪造上报需要 2 个不同前缀（多来源，不在防护范围）。
@@ -98,17 +98,17 @@ DO：同一链头收到 2 个不同前缀的失败上报 → 出栈回到父快�
 
 | 阶段 | 内容 | 执行 | 分支 |
 |---|---|---|---|
-| P1a | F 的基础设施（字典、切换、现有接力文案迁移）+ B 补丁与产物断言 + 路由与导航留好三个房间 | Opus | `feat/ui` 上继续 |
-| P1b | A + C | Opus | 自 P1a，`feat/relay-hardening`（独立 worktree） |
-| P2 | D 沙箱靶场（文案写进字典） | Sonnet | 自 P1a，`feat/sandbox`（独立 worktree） |
-| P3 | E 手术台（文案写进字典） | Sonnet | 自 P1a，`feat/surgery`（独立 worktree） |
-| P4 | 合并 → G 上线 | 主会话编排 | `feat/release` |
+| P1a | F 的基础设施（字典、切换、现有接力文案迁移）+ B 补丁与产物断言 + 路由与导航留好三个房间 | Opus | 在 UI 主线继续 |
+| P1b | A + C | Opus | 自 P1a 拆出，独立开发 |
+| P2 | D 沙箱靶场（文案写进字典） | Sonnet | 自 P1a 拆出，独立开发 |
+| P3 | E 手术台（文案写进字典） | Sonnet | 自 P1a 拆出，独立开发 |
+| P4 | 合并 → G 上线 | 主会话编排 | 发布 |
 
 P1b / P2 / P3 都不改 `src/ui` 与 `src/i18n/index.ts`；各自只往 `zh.ts`、`en.ts` 里加**自己房间命名空间**下的键（`relay.*`、`sandbox.*`、`surgery.*`），合并冲突限于字典文件的相邻行，主会话手工合并。每个阶段合并后都可单独上线。
 
 ## 测试清单
 
-- 接力：genesis 三项基准一致；伪造 build / hosts / runId / source / limits 被拒；color 为数字或引用被拒；parent ≠ 链头被拒；self-extend 被拒；坏链头 → 1 个前缀上报不回滚、2 个不同前缀上报回滚到父快照且父快照完好；上传者自己上报不计数；回滚后上传者前缀被冷却 24 小时；卸载引起的 abort、网络错误、build 不一致都不上报；后台标签页超时不上报；栈空回到 genesis；build 不一致直接停；signal 打断死循环；409 / 429 / 5xx / 网络失败分类；卸载取消；限流按 IPv6 /56 聚合；写接口缺 x-relay 头、Content-Type 不符、跨站 Sec-Fetch-Site、无 Sec-Fetch-Site 时 Origin 不同源或缺失均 403。
+- 接力：genesis 三项基准一致；伪造 build / hosts / runId / source / limits 被拒；color 为数字或引用被拒；parent ≠ 链头被拒；self-extend 被拒；坏链头 → 1 个前缀上报不回滚、2 个不同前缀上报回滚到父快照且父快照完好；上传者自己上报不计数；回滚后上传者前缀被冷却 24 小时；卸载引起的 abort、网络错误、build 不一致都不上报；上报不带 build 或 build 不符 409 且不计数；后台标签页超时不上报；栈空回到 genesis；build 不一致直接停；signal 打断死循环；409 / 429 / 5xx / 网络失败分类；卸载取消；限流按 IPv6 /56 聚合；写接口缺 x-relay 头、Content-Type 不符、跨站 Sec-Fetch-Site、无 Sec-Fetch-Site 时 Origin 不同源或缺失均 403。
 - Safari：补丁边界单测；产物断言能拦住未打补丁的产物（构造一次失败用例）；Safari 实测接力与沙箱 ready。
 - 沙箱：分类函数单测；ReDoS 断电、快速连点、ready 超时。
 - 手术台：reducer 单测；篡改、签名拒绝、重放两单、幂等一单。

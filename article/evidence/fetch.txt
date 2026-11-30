@@ -1,7 +1,7 @@
 命令: node scripts/evidence/fetch.ts
 Node: v24.22.2
-psychoscript: 0.3.0
-日期: 2026-11-26T12:08:25.859Z
+psychoscript: 0.4.0
+日期: 2026-11-30T02:23:42.181Z
 ---- 原始输出 ----
 {
   "ok": false,

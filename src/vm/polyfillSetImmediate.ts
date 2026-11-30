@@ -1,4 +1,4 @@
-// 浏览器（主线程与 Web Worker）都没有 setImmediate：psychoscript 0.3.0 的 driver 每跑完一个时间片（10,000 fuel）用它让出事件循环，
+// 浏览器（主线程与 Web Worker）都没有 setImmediate：psychoscript 0.4.0 的 driver（dist/runtime/driver.js:60，与 0.3.0 相同） 每跑完一个时间片（10,000 fuel）用它让出事件循环，
 // 缺了它，超过一个时间片的运行会以 ExecutionFailure「setImmediate is not defined」结束，timeoutMs / AbortSignal 也就没机会生效。
 // 用 MessageChannel 补上（宏任务、不受 setTimeout 4ms 钳制）。主线程与沙箱 Worker 共用这一份实现：
 // - 主线程：main.tsx 第一行 import（必须在 psychoscript 任何运行之前执行）；

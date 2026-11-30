@@ -8,6 +8,7 @@ import { createRelayService, memoryStorage } from '../worker/service.ts'
 import type { ServiceOptions } from '../worker/service.ts'
 import { COOLDOWN_MS } from '../worker/relayCore.ts'
 import type { StateDTO } from '../worker/protocol.ts'
+import { BASELINE } from '../worker/baseline.ts'
 
 const BASE = 'https://relay.example'
 const visitor = { color: '#f5a623', word: 'w02', device: 'mobile' } as const
@@ -28,8 +29,8 @@ const upload = (gz: Uint8Array, parent: number, headers: Record<string, string> 
     body: gz as BodyInit,
   })
 
-const reportReq = (v: number, headers: Record<string, string> = sameOrigin, contentType = 'application/json') =>
-  new Request(`${BASE}/api/relay/report`, { method: 'POST', headers: { 'content-type': contentType, ...headers }, body: JSON.stringify({ v }) })
+const reportReq = (v: number, headers: Record<string, string> = sameOrigin, contentType = 'application/json', body: unknown = { v, build: BASELINE.build }) =>
+  new Request(`${BASE}/api/relay/report`, { method: 'POST', headers: { 'content-type': contentType, ...headers }, body: JSON.stringify(body) })
 
 const setup = async (opts: ServiceOptions = {}) => {
   const svc = createRelayService(memoryStorage(), opts)
@@ -142,5 +143,22 @@ describe('HTTP + 服务：上传、上报、回滚、冷却', () => {
     await call(reportReq(2), '2001:db8:1:100::1')
     const r = (await (await call(reportReq(2), '2001:db8:1:1ff::1')).json()) as { outcome: string }
     assert.equal(r.outcome, 'duplicate')
+  })
+
+  it('上报不带 build 或 build 与基准不同：409 build-mismatch，不计数、不回滚', async () => {
+    const { svc, call } = await setup()
+    await call(upload(await gzAt(1), 0), '1.1.1.1')
+    await call(upload(await gzAt(2), 1), '9.9.9.9')
+    const bodies = [{ v: 2 }, { v: 2, build: '0.3.0+283dbb58f6a79921' }, { v: 2, build: 1 }]
+    for (const [i, body] of bodies.entries()) {
+      const res = await call(reportReq(2, sameOrigin, 'application/json', body), `3.3.3.${i + 1}`)
+      assert.equal(res.status, 409, JSON.stringify(body))
+      assert.equal(((await res.json()) as { error: string }).error, 'build-mismatch')
+    }
+    const head = svc.chain().stack.at(-1)!
+    assert.equal(head.failReports.length, 0)
+    assert.equal(svc.chain().stack.length, 2, '链头没有被回滚')
+    // 同 build 的上报照常计数
+    assert.equal(((await (await call(reportReq(2), '3.3.3.9')).json()) as { outcome: string }).outcome, 'recorded')
   })
 })

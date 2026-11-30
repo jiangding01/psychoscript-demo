@@ -27,4 +27,12 @@ describe('genesis 与基准', () => {
     assert.equal(JSON.parse(BASELINE.limits).timeoutMs, null)
     assert.deepEqual(validateSnapshot(GENESIS_JSON), { ok: true })
   })
+
+  it('format 由 genesis 派生：基准与 genesis 一致，format ± 1 被拒', () => {
+    const snap = JSON.parse(GENESIS_JSON) as { format: number }
+    assert.equal(BASELINE.format, snap.format)
+    for (const f of [snap.format + 1, snap.format - 1]) {
+      assert.deepEqual(validateSnapshot(JSON.stringify({ ...snap, format: f })), { ok: false, reason: 'bad-format' })
+    }
+  })
 })
