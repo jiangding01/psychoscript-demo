@@ -1,0 +1,6 @@
+# 线上证据：站点 0.3.0（psychoscript 0.4.0，存储 relay-v5）
+采集于 2026-11-30T10:48:56，来源 GET https://psychoscript-relay.jiangding.workers.dev/api/relay 的 history 字段
+（每一棒：序号、处理节点、设备、快照字节、gzip 字节、时间戳 ms；本机恢复耗时只在浏览器界面显示：第 1 棒桌面 2.8 ms，第 2 棒 iPhone 23 ms，见站点界面截图）
+
+{"n": 1, "colo": "LAX", "device": "desktop", "bytes": 7275, "gzBytes": 2098, "at": 1796006277363}
+{"n": 2, "colo": "LAX", "device": "mobile", "bytes": 7817, "gzBytes": 2213, "at": 1796006423579}

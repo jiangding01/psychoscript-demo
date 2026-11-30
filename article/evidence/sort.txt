@@ -1,7 +1,11 @@
 命令: node scripts/evidence/sort.ts
 Node: v24.22.2
 psychoscript: 0.4.0
-日期: 2026-11-30T02:23:42.081Z
+日期: 2026-11-30T02:48:49.550Z
 ---- 原始输出 ----
-{"ok":true,"value":[1,9,10],"metadata":null}
-value = [1,9,10]
+return [10, 9, 1].sort()
+  value = [1,9,10]
+return [{ a: 2 }, { a: 1 }].sort()
+  error = ExecutionFailure: TypeError: sort without a comparator needs numbers or strings; pass a comparator for objects, e.g. (a, b) => a.age - b.age (line 1, col 8)
+return [{ a: 2 }, { a: 1 }].sort((x, y) => x.a - y.a)
+  value = [{"a":1},{"a":2}]
